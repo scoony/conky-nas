@@ -479,7 +479,8 @@ show_online() {
   local state_file=$4
   local status_file=$5
   local status_prefix=${6:-}
-  local previous_status='' now offline_since online_since online_file duration player_count
+  local session_id=${7:-}
+  local previous_status='' now offline_since online_since previous_session online_file duration='' player_count
   local push_duration restored_at push_message
 
   online_file=${state_file%.offline}.online
@@ -505,19 +506,23 @@ show_online() {
     send_push "[ARK] Serveur ONLINE" "$push_message"
   fi
 
-  if [[ -r "$online_file" ]]; then
-    read -r online_since < "$online_file"
-  else
-    online_since=$now
+  # Track the first observation of the EOS session, which changes on restart.
+  if [[ -n "$session_id" ]]; then
+    if [[ -r "$online_file" ]]; then
+      read -r online_since previous_session < "$online_file"
+    fi
+    if [[ ! "$online_since" =~ ^[1-9][0-9]{0,11}$ || "$previous_session" != "$session_id" ]] ||
+       (( online_since > now )); then
+      online_since=$now
+    fi
+    printf '%s %s\n' "$online_since" "$session_id" > "$online_file"
+    duration="$(format_duration "$((now - online_since))") "
   fi
-  [[ "$online_since" =~ ^[0-9]+$ ]] || online_since=$now
-  printf '%s\n' "$online_since" > "$online_file"
-  duration=$(format_duration "$((now - online_since))")
   printf -v player_count '%5s' "$players/$max_players"
 
   rm -f "$state_file"
   printf 'online\n' > "$status_file"
-  show_conky_status "$name" "$player_count" "lightgreen" "$status_prefix" "$duration "
+  show_conky_status "$name" "$player_count" "lightgreen" "$status_prefix" "$duration"
 }
 
 if [[ -n "${ark_GameUserSettings:-}" ]]; then
@@ -554,12 +559,12 @@ for name in "${server_names[@]}"; do
   state_name=${name//[^[:alnum:]_.-]/_}
   state_file="$STATE_DIR/$state_name.offline"
   status_file="$STATE_DIR/$state_name.status"
-  server_data=$(jq -r --arg name "$name" 'first(.[] | select(.Name == $name)) as $server | [$server.IP, ($server.Port | tostring)] | @tsv' "$server_list")
+  server_data=$(jq -r --arg name "$name" 'first(.[] | select(.Name == $name)) as $server | [$server.IP, ($server.Port | tostring), ($server.SessionID // "")] | @tsv' "$server_list")
   if [[ -z "$server_data" ]]; then
     show_offline "$name" "$state_file" "$status_file" "$status_prefix"
     continue
   fi
-  IFS=$'\t' read -r ip port <<< "$server_data"
+  IFS=$'\t' read -r ip port session_id <<< "$server_data"
   result=''
   for ((attempt = 1; attempt <= QUERY_ATTEMPTS; attempt++)); do
     if result=$(timeout "${QUERY_TIMEOUT}s" gamedig --type asa "$ip:$port" 2>/dev/null) && jq -e '.numplayers >= 0 and .maxplayers > 0' <<< "$result" >/dev/null 2>&1; then
@@ -570,7 +575,7 @@ for name in "${server_names[@]}"; do
   if [[ -n "$result" ]]; then
     players=$(jq -r '.numplayers' <<< "$result")
     max_players=$(jq -r '.maxplayers' <<< "$result")
-    show_online "$name" "$players" "$max_players" "$state_file" "$status_file" "$status_prefix"
+    show_online "$name" "$players" "$max_players" "$state_file" "$status_file" "$status_prefix" "$session_id"
   else
     show_offline "$name" "$state_file" "$status_file" "$status_prefix"
     pgrep ping | xargs kill -9 >/dev/null 2>&1
