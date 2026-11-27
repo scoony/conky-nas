@@ -307,7 +307,8 @@ fi
 time1=$(date +%s)
 #echo -e "\${font ${font_awesome_font}}$font_awesome_system\${font}\${goto 35} ${font_title}$mui_system_title \${hr 2}"
 #echo -e "\${font ${font_awesome_font}}$font_awesome_system\${font}\${goto 35} ${font_title}$mui_system_title \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}\$nodename \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} \$kernel${font_title} \${hr 2}"
-echo -e "\${font ${font_awesome_font}}$font_awesome_system\${font}\${goto 35} ${font_title}$mui_system_title \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}\$nodename \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} $(uname -r | cut -d- -f1)${font_title} \${hr 2}"
+#echo -e "\${font ${font_awesome_font}}$font_awesome_system\${font}\${goto 35} ${font_title}$mui_system_title \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}\$nodename \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} $(uname -r | cut -d- -f1)${font_title} \${hr 2}"
+echo -e "\${font ${font_awesome_font}}$font_awesome_system\${font}\${goto 35} ${font_title}$mui_system_title ${font_standard}\${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} $(uname -r | sed 's/-[a-z].*//')${font_title} \${hr 2}"
 hdd_total=`df -l --total 2>/dev/null | sed -e '$!d' | awk '{ print $2 }' | numfmt --from-unit=1024 --to=si --suffix=B`
 #hdd_total=`df 2>/dev/null | sed '/\/\//d' | sed -e '1d' | awk '{print (total +=$2)}' | numfmt --from-unit=1024 --to=si --suffix=B | sed -e '$!d'`
 hdd_free_total=`df -l --total 2>/dev/null | sed -e '$!d' | awk '{ print $4 }' | numfmt --from-unit=1024 --to=si --suffix=B`
