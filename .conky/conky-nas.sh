@@ -233,7 +233,7 @@ fi
 
 #### Detect network adapter
 
-net_adapter=`ip route | grep default | sed -e "s/^.*dev.//" -e "s/.proto.*//" | sed ':a;N;$!ba;s/\n/ /g'`
+net_adapter=`ip route | grep default | sed -e "s/^.*dev.//" -e "s/.proto.*//" | sed ':a;N;$!ba;s/\n/ /g' | sed 's/tun[0-9]//' | sed 's/ //'`
 
 
 #### Avatar, date & clock Block
@@ -936,7 +936,7 @@ if [[ "$net_adapter" != "" ]]; then
   else
     echo -e "\${font ${font_awesome_font}}$font_awesome_network\${font}\${goto 35} ${font_title}$mui_network_title$network_title_detail ${font_title}\${hr 2}"
   fi
-  if [[ "$network_compact" == "no" ]]; then
+  if [[ "$network_compact" == "no" ]] || [[ "$network_compact" == "" ]]; then
     if [[ "$net_adapter_number" == "1" ]]; then
       if [[ "$net_adapter" =~ "wl" ]]; then
         echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter ($font_awesome_network_wifi \${wireless_essid $net_adapter})"
