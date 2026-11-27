@@ -233,7 +233,7 @@ fi
 
 #### Detect network adapter
 
-net_adapter=`ip route | grep default | sed -e "s/^.*dev.//" -e "s/.proto.*//" | sed ':a;N;$!ba;s/\n/ /g' | sed 's/tun[0-9]//' | sed 's/ //'`
+net_adapter=`ip route | grep default | sed -e "s/^.*dev.//" -e "s/.proto.*//" | sed ':a;N;$!ba;s/\n/ /g' | sed 's/ tun[0-9]//'`
 
 
 #### Avatar, date & clock Block
