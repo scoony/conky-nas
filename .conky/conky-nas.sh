@@ -124,6 +124,15 @@ format_uptime() {
   fi
 }
 
+format_network_speed() {
+  LC_ALL=C awk -v speed="$1" 'BEGIN {
+    if (speed >= 1000)
+      printf "%g Gbps", speed / 1000
+    else
+      printf "%s Mbps", speed
+  }'
+}
+
 render_network_history() {
   local adapter="$1"
   local state_file="$HOME/.conky/Temp/network-$adapter.state"
@@ -928,7 +937,7 @@ if [[ "$net_adapter" != "" ]]; then
       network_title_detail=" \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}$net_adapter ($font_awesome_network_wifi \${wireless_essid $net_adapter})"
     else
       net_adapter_speed=`cat /sys/class/net/$net_adapter/speed`
-      network_title_detail=" \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}$net_adapter ($net_adapter_speed Mbps)"
+      network_title_detail=" \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}$net_adapter ($(format_network_speed "$net_adapter_speed"))"
     fi
   fi
   if [[ "$vpn_detected" != "" ]]; then
@@ -942,7 +951,7 @@ if [[ "$net_adapter" != "" ]]; then
         echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter ($font_awesome_network_wifi \${wireless_essid $net_adapter})"
       else
         net_adapter_speed=`cat /sys/class/net/$net_adapter/speed`
-        echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter ($net_adapter_speed Mbps)"
+        echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter ($(format_network_speed "$net_adapter_speed"))"
       fi
     fi
   fi
@@ -992,7 +1001,7 @@ if [[ "$net_adapter" != "" ]]; then
         echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter_device ($font_awesome_network_wifi \${wireless_essid $net_adapter_device})"
       else
         net_adapter_speed=`cat /sys/class/net/$net_adapter_device/speed`
-        echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter_device ($net_adapter_speed Mbps)"
+        echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter_device ($(format_network_speed "$net_adapter_speed"))"
       fi
       if [[ "$vpn_detected" != "" ]]; then
         if [[ "$net_adapter_device"  == "$net_adapter_default" ]]; then
