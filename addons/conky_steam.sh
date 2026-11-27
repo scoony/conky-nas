@@ -156,6 +156,5 @@ if (( ${#playing_friends[@]} == 0 && ${#online_friends[@]} == 0 )); then
   echo "Aucun ami connecté"
   rm "$output_file" >/dev/null 2>&1
 else
-  printf '%b\n' "\${goto 6}TEST" >> "$output_tmp"
   mv -f "$output_tmp" "$output_file"
 fi

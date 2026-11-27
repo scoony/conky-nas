@@ -20,7 +20,6 @@ font_awesome_memory="\uf2db"
 font_awesome_diskusage="\uf0a0"
 font_awesome_network_secured="\uf21b"
 font_awesome_network="\uf6ff"
-font_awesome_network_wifi="\${font FontAwesome:size=8}\uf1eb$font_standard"
 font_awesome_connexion="\uf0ec"
 font_awesome_transmission="\uf019"
 font_awesome_scripts="\uf085"
@@ -934,12 +933,8 @@ if [[ "$net_adapter" != "" ]]; then
   net_adapter_number=`echo $net_adapter | wc -w`
   network_title_detail=""
   if [[ "$network_compact" == "yes" ]] && [[ "$net_adapter_number" == "1" ]]; then
-    if [[ "$net_adapter" =~ "wl" ]]; then
-      network_title_detail=" \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}$net_adapter ($font_awesome_network_wifi \${wireless_essid $net_adapter})"
-    else
-      net_adapter_speed=`cat /sys/class/net/$net_adapter/speed`
-      network_title_detail=" \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}$net_adapter ($(format_network_speed "$net_adapter_speed"))"
-    fi
+    net_adapter_speed=`cat /sys/class/net/$net_adapter/speed`
+    network_title_detail=" \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}$net_adapter ($(format_network_speed "$net_adapter_speed"))"
   fi
   if [[ "$vpn_detected" != "" ]]; then
     echo -e "\${font ${font_awesome_font}}$font_awesome_network_secured\${font}\${goto 35} ${font_title}$mui_network_title_secured$network_title_detail ${font_title}\${hr 2}"
@@ -948,18 +943,13 @@ if [[ "$net_adapter" != "" ]]; then
   fi
   if [[ "$network_compact" == "no" ]] || [[ "$network_compact" == "" ]]; then
     if [[ "$net_adapter_number" == "1" ]]; then
-      if [[ "$net_adapter" =~ "wl" ]]; then
-        echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter ($font_awesome_network_wifi \${wireless_essid $net_adapter})"
-      else
-        net_adapter_speed=`cat /sys/class/net/$net_adapter/speed`
-        echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter ($(format_network_speed "$net_adapter_speed"))"
-      fi
+      net_adapter_speed=`cat /sys/class/net/$net_adapter/speed`
+      echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter ($(format_network_speed "$net_adapter_speed"))"
     fi
   fi
   load_cached_public_ip net_ip_public "$HOME/.conky/Temp/net_ip_public.cache" "" ""
   if [[ "$vpn_detected" != "" ]]; then
-    #echo -e "VPN detected"
-#    echo -e "${font_standard}$mui_network_vpn $txt_align_right\${execi 5 systemctl is-active $vpn_service}"
+##    echo -e "${font_standard}$mui_network_vpn $txt_align_right\${execi 5 systemctl is-active $vpn_service}"
 ##    echo -e "${font_standard}$mui_network_ip_public $txt_align_right$net_ip_public"
     if [[ "$net_adapter_number" == "1" ]]; then
       load_cached_public_ip net_ip_box "$HOME/.conky/Temp/net_ip_box.cache" "$net_adapter" ""
@@ -998,12 +988,8 @@ if [[ "$net_adapter" != "" ]]; then
   if [[ "$net_adapter_number" != "1" ]]; then
     net_adapter_default=`route -n | grep '^0.0.0.0' | sed '/tun0/d' | sed -n '1p' | awk '{print $NF}'`
     for net_adapter_device in $net_adapter ; do
-      if [[ "$net_adapter_device" =~ "wl" ]]; then
-        echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter_device ($font_awesome_network_wifi \${wireless_essid $net_adapter_device})"
-      else
-        net_adapter_speed=`cat /sys/class/net/$net_adapter_device/speed`
-        echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter_device ($(format_network_speed "$net_adapter_speed"))"
-      fi
+      net_adapter_speed=`cat /sys/class/net/$net_adapter_device/speed`
+      echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter_device ($(format_network_speed "$net_adapter_speed"))"
       if [[ "$vpn_detected" != "" ]]; then
         if [[ "$net_adapter_device"  == "$net_adapter_default" ]]; then
           net_adapter_device_ip=`ip address show $net_adapter_device | grep 'inet' | sed '/inet6/d' | awk '{print $2}' | sed 's/\/.*//'`
