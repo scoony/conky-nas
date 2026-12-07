@@ -326,7 +326,7 @@ if [[ "$plex_state" != "dead" ]] || [[( "$plex_ip" != "" ) && ( "$plex_port" != 
   #echo $font_standard$mui_plex_stream$txt_align_right $plex_users >> "$output_tmp"
   plex_streams_suffix=""
   (( plex_users > 1 )) && plex_streams_suffix="s"
-  plex_header=$(printf '%b' "\${font ${font_awesome_font}}${font_awesome_plex}\${font}\${goto 35} ${font_title}${mui_plex_title} \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}${mui_plex_stream}${plex_streams_suffix}: ${plex_users} ${font_title}\${hr 2}")
+  plex_header=$(printf '%b' "\${font ${font_awesome_font}}${font_awesome_plex}\${font}\${goto 35} ${font_title}${mui_plex_title} \${voffset 2}\${execbar 1,4 echo 100}\${voffset -2} ${font_standard}${mui_plex_stream}${plex_streams_suffix}: ${plex_users} ${font_title}\${voffset -3}\${hr 2}\${voffset 3}")
   if [[ -s "$output_tmp" ]]; then
     sed -i "1i\\$plex_header" "$output_tmp"
   else
