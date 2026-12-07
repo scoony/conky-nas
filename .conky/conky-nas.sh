@@ -307,7 +307,7 @@ time1=$(date +%s)
 #echo -e "\${font ${font_awesome_font}}$font_awesome_system\${font}\${goto 35} ${font_title}$mui_system_title \${hr 2}"
 #echo -e "\${font ${font_awesome_font}}$font_awesome_system\${font}\${goto 35} ${font_title}$mui_system_title \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}\$nodename \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} \$kernel${font_title} \${hr 2}"
 #echo -e "\${font ${font_awesome_font}}$font_awesome_system\${font}\${goto 35} ${font_title}$mui_system_title \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}\$nodename \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} $(uname -r | cut -d- -f1)${font_title} \${hr 2}"
-echo -e "\${font ${font_awesome_font}}$font_awesome_system\${font}\${goto 35} ${font_title}$mui_system_title ${font_standard}\${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} $(uname -r | sed 's/-[a-z].*//')${font_title} \${hr 2}"
+echo -e "\${font ${font_awesome_font}}$font_awesome_system\${font}\${goto 35} ${font_title}$mui_system_title ${font_standard}\${voffset 1}\${execbar 1,4 echo 100}\${voffset -1} $(uname -r | sed 's/-[a-z].*//')${font_title} \${voffset -3}\${hr 2}\${voffset 3}"
 hdd_total=`df -l --total 2>/dev/null | sed -e '$!d' | awk '{ print $2 }' | numfmt --from-unit=1024 --to=si --suffix=B`
 #hdd_total=`df 2>/dev/null | sed '/\/\//d' | sed -e '1d' | awk '{print (total +=$2)}' | numfmt --from-unit=1024 --to=si --suffix=B | sed -e '$!d'`
 hdd_free_total=`df -l --total 2>/dev/null | sed -e '$!d' | awk '{ print $4 }' | numfmt --from-unit=1024 --to=si --suffix=B`
@@ -768,7 +768,7 @@ if [[ -f "$HOME/.conky/.mount.log" ]]; then
 else
   disk_count_display="$non_usb_drive_count"
 fi
-echo -e "\${font ${font_awesome_font}}$font_awesome_diskusage\${font}\${goto 35} ${font_title}$mui_diskusage_title \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}$disk_count_display ${font_title}\${hr 2}"
+echo -e "\${font ${font_awesome_font}}$font_awesome_diskusage\${font}\${goto 35} ${font_title}$mui_diskusage_title \${voffset 2}\${execbar 1,4 echo 100}\${voffset -2} ${font_standard}$disk_count_display ${font_title}\${voffset -3}\${hr 2}\${voffset 3}"
 for drive in $drives ; do
   mount_point=`grep "^$drive " /proc/mounts | grep -v "/snap/" | cut -d ' ' -f 2`
   mount_label="$mount_point"
@@ -931,15 +931,17 @@ time1=$(date +%s)
 if [[ "$net_adapter" != "" ]]; then
   vpn_detected=`ifconfig | grep "tun[0-9]"`
   net_adapter_number=`echo $net_adapter | wc -w`
+  network_title_rule="\${hr 2}"
   network_title_detail=""
   if [[ "$network_compact" == "yes" ]] && [[ "$net_adapter_number" == "1" ]]; then
     net_adapter_speed=`cat /sys/class/net/$net_adapter/speed`
-    network_title_detail=" \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}$net_adapter ($(format_network_speed "$net_adapter_speed"))"
+    network_title_detail=" \${voffset 2}\${execbar 1,4 echo 100}\${voffset -2} ${font_standard}$net_adapter ($(format_network_speed "$net_adapter_speed"))"
   fi
   if [[ "$vpn_detected" != "" ]]; then
-    echo -e "\${font ${font_awesome_font}}$font_awesome_network_secured\${font}\${goto 35} ${font_title}$mui_network_title_secured$network_title_detail ${font_title}\${hr 2}"
+    [[ -z "$network_title_detail" ]] || network_title_rule="\${voffset -3}$network_title_rule\${voffset 3}"
+    echo -e "\${font ${font_awesome_font}}$font_awesome_network_secured\${font}\${goto 35} ${font_title}$mui_network_title_secured$network_title_detail ${font_title}$network_title_rule"
   else
-    echo -e "\${font ${font_awesome_font}}$font_awesome_network\${font}\${goto 35} ${font_title}$mui_network_title$network_title_detail ${font_title}\${hr 2}"
+    echo -e "\${font ${font_awesome_font}}$font_awesome_network\${font}\${goto 35} ${font_title}$mui_network_title$network_title_detail ${font_title}$network_title_rule"
   fi
   if [[ "$network_compact" == "no" ]] || [[ "$network_compact" == "" ]]; then
     if [[ "$net_adapter_number" == "1" ]]; then
@@ -1097,7 +1099,7 @@ if [[ "$net_adapter" != "" ]]; then
           transmission-remote $transmission_ip:$transmission_port -n $transmission_login:$transmission_password -l >~/.conky/transm.log
           transmission_queue=`cat ~/.conky/transm.log | sed '/^ID/d' | sed '/^Sum:/d' | sed '/ Done /d' | wc -l`
 ##          echo "${font_standard}$mui_transmission_queue ${txt_align_right} $transmission_queue"
-          echo -e "\${font ${font_awesome_font}}$font_awesome_transmission\${font}\${goto 35} ${font_title}$mui_transmission_title \${voffset 3}\${execbar 1,4 echo 100}\${voffset -3} ${font_standard}$mui_transmission_queue $transmission_queue ${font_title}\${hr 2}"
+          echo -e "\${font ${font_awesome_font}}$font_awesome_transmission\${font}\${goto 35} ${font_title}$mui_transmission_title \${voffset 2}\${execbar 1,4 echo 100}\${voffset -2} ${font_standard}$mui_transmission_queue $transmission_queue ${font_title}\${voffset -3}\${hr 2}\${voffset 3}"
           if [[ "$transmission_folder" == "" ]]; then
             echo $user_pass | sudo -kS updatedb &>/dev/null
             check_root_cron=`echo "$user_pass" | sudo -kS crontab -l 2>/dev/null | grep "plex_sort.sh"`
