@@ -124,12 +124,30 @@ format_uptime() {
 }
 
 format_network_speed() {
-  LC_ALL=C awk -v speed="$1" 'BEGIN {
-    if (speed >= 1000)
-      printf "%g Gbps", speed / 1000
-    else
-      printf "%s Mbps", speed
-  }'
+  local path="/sys/class/net/$1" port carrier speed label
+  local -a ports=("$path") labels=()
+  # A bridge may report the speed of a virtual port. Show each active physical link.
+  if [[ -d $path/brif ]]; then
+    ports=("$path"/brif/*)
+  fi
+
+  for port in "${ports[@]}"; do
+    port="/sys/class/net/${port##*/}"
+    [[ -e $port/device ]] || continue
+    read -r carrier 2>/dev/null < "$port/carrier" && [[ $carrier == 1 ]] || continue
+    read -r speed 2>/dev/null < "$port/speed" || continue
+    [[ $speed =~ ^[1-9][0-9]*$ && $speed != 4294967295 ]] || continue
+    label=$(LC_ALL=C awk -v speed="$speed" 'BEGIN {
+      if (speed >= 1000)
+        printf "%g Gbps", speed / 1000
+      else
+        printf "%s Mbps", speed
+    }')
+    labels+=("$label")
+  done
+
+  local IFS='/'
+  printf '%s' "${labels[*]:-N/A}"
 }
 
 render_network_history() {
@@ -934,8 +952,8 @@ if [[ "$net_adapter" != "" ]]; then
   network_title_rule="\${hr 2}"
   network_title_detail=""
   if [[ "$network_compact" == "yes" ]] && [[ "$net_adapter_number" == "1" ]]; then
-    net_adapter_speed=`cat /sys/class/net/$net_adapter/speed`
-    network_title_detail=" \${voffset 2}\${execbar 1,4 echo 100}\${voffset -2} ${font_standard}$net_adapter ($(format_network_speed "$net_adapter_speed"))"
+    net_adapter_speed=$(format_network_speed "$net_adapter")
+    network_title_detail=" \${voffset 2}\${execbar 1,4 echo 100}\${voffset -2} ${font_standard}$net_adapter ($net_adapter_speed)"
   fi
   if [[ "$vpn_detected" != "" ]]; then
     [[ -z "$network_title_detail" ]] || network_title_rule="\${voffset -3}$network_title_rule\${voffset 3}"
@@ -945,8 +963,8 @@ if [[ "$net_adapter" != "" ]]; then
   fi
   if [[ "$network_compact" == "no" ]] || [[ "$network_compact" == "" ]]; then
     if [[ "$net_adapter_number" == "1" ]]; then
-      net_adapter_speed=`cat /sys/class/net/$net_adapter/speed`
-      echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter ($(format_network_speed "$net_adapter_speed"))"
+      net_adapter_speed=$(format_network_speed "$net_adapter")
+      echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter ($net_adapter_speed)"
     fi
   fi
   load_cached_public_ip net_ip_public "$HOME/.conky/Temp/net_ip_public.cache" "" ""
@@ -990,8 +1008,8 @@ if [[ "$net_adapter" != "" ]]; then
   if [[ "$net_adapter_number" != "1" ]]; then
     net_adapter_default=`route -n | grep '^0.0.0.0' | sed '/tun0/d' | sed -n '1p' | awk '{print $NF}'`
     for net_adapter_device in $net_adapter ; do
-      net_adapter_speed=`cat /sys/class/net/$net_adapter_device/speed`
-      echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter_device ($(format_network_speed "$net_adapter_speed"))"
+      net_adapter_speed=$(format_network_speed "$net_adapter_device")
+      echo -e "${font_standard}$mui_network_adapter $txt_align_right $net_adapter_device ($net_adapter_speed)"
       if [[ "$vpn_detected" != "" ]]; then
         if [[ "$net_adapter_device"  == "$net_adapter_default" ]]; then
           net_adapter_device_ip=`ip address show $net_adapter_device | grep 'inet' | sed '/inet6/d' | awk '{print $2}' | sed 's/\/.*//'`
